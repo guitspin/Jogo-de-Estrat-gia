@@ -1,0 +1,104 @@
+import React, { useState } from "react";
+import GameCanvas from "./GameCanvas";
+
+export default function GameMenu() {
+  const [started, setStarted] = useState(false);
+  const [difficulty, setDifficulty] = useState("easy");
+  const [alliances, setAlliances] = useState([[0], [1], [2], [3]]);
+
+  // Atualiza as alianças manualmente
+  function handleAllianceChange(team, allyTeam) {
+    let newAlliances = alliances.map((a) => [...a]);
+    // remove team das alianças existentes
+    newAlliances = newAlliances.map((a) => a.filter((t) => t !== team));
+    // adiciona na aliança do allyTeam
+    const allyIndex = newAlliances.findIndex((a) => a.includes(allyTeam));
+    if (allyIndex >= 0) {
+      newAlliances[allyIndex].push(team);
+    } else {
+      newAlliances.push([team]);
+    }
+    // limpar alianças vazias
+    newAlliances = newAlliances.filter((a) => a.length > 0);
+    setAlliances(newAlliances);
+  }
+
+  if (started) {
+    return <GameCanvas alliances={alliances} difficulty={difficulty} />;
+  }
+
+  return (
+    <div
+      style={{
+        textAlign: "center",
+        marginTop: "50px",
+        fontFamily: "sans-serif",
+      }}
+    >
+      <h1>⚔️ Mini Polytopia Clone</h1>
+
+      <div style={{ marginBottom: 20 }}>
+        <h3>Dificuldade da IA</h3>
+        <label>
+          <input
+            type="radio"
+            name="difficulty"
+            value="easy"
+            checked={difficulty === "easy"}
+            onChange={() => setDifficulty("easy")}
+          />
+          Fácil
+        </label>
+        <label style={{ marginLeft: 20 }}>
+          <input
+            type="radio"
+            name="difficulty"
+            value="hard"
+            checked={difficulty === "hard"}
+            onChange={() => setDifficulty("hard")}
+          />
+          Difícil
+        </label>
+      </div>
+
+      <div style={{ marginBottom: 20 }}>
+        <h3>Configuração de Alianças</h3>
+        <p>Escolha aliados manualmente (Jogador é o Time 0)</p>
+        {[1, 2, 3].map((enemy) => (
+          <div key={enemy} style={{ marginBottom: 10 }}>
+            <label>
+              <input
+                type="checkbox"
+                checked={alliances.some(
+                  (a) => a.includes(0) && a.includes(enemy)
+                )}
+                onChange={(e) => handleAllianceChange(enemy, 0)}
+              />
+              Aliar-se com Time {enemy}
+            </label>
+          </div>
+        ))}
+        <p>
+          Alianças Atuais:{" "}
+          {alliances.map((a, i) => (
+            <span key={i}>
+              [{a.map((t) => `Time ${t}`).join(" + ")}]{" "}
+            </span>
+          ))}
+        </p>
+      </div>
+
+      <button
+        style={{
+          padding: "10px 20px",
+          fontSize: "16px",
+          borderRadius: "8px",
+          cursor: "pointer",
+        }}
+        onClick={() => setStarted(true)}
+      >
+        Iniciar Jogo
+      </button>
+    </div>
+  );
+}
